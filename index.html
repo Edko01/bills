@@ -87,6 +87,7 @@ ul.list{list-style:none;margin:0;padding:0}
 </style>
 <main class="wrap">
   <section id="attsec" hidden><div class="att"><h2 id="atth">Needs checking off</h2><ul class="list" id="att"></ul></div></section>
+  <section id="donesec" hidden><details id="doned" style="margin-top:0;border-top:0;padding-top:0"><summary id="doneh">Already done</summary><div id="done"></div></details></section>
   <section><h2>Coming up · next 3 weeks</h2><div id="next"><p class="empty">Loading…</p></div></section>
 
 <style>
@@ -184,7 +185,11 @@ function render(){
   $('#atth').textContent=att.length===1?'1 item needs checking off':att.length+' items need checking off';
   $('#att').innerHTML=att.map(r=>rowHTML(r,true)).join('');
 
-  const nx=rows.filter(r=>r.date>T&&r.date<=T21);
+  const dn=rows.filter(r=>r.paid).slice().reverse();
+  $('#donesec').hidden=!dn.length;
+  $('#doneh').textContent='Already done ('+dn.length+')';
+  $('#done').innerHTML=dn.length?'<ul class="list">'+dn.map(r=>rowHTML(r,true)).join('')+'</ul>':'';
+  const nx=rows.filter(r=>r.date>T&&r.date<=T21&&!r.paid);
   $('#next').innerHTML=nx.length?grouped(nx):'<p class="empty">Nothing due in the next 3 weeks.</p>';
 
   const pb=rows.filter(r=>/move-in payback/i.test(r.item));
@@ -193,7 +198,7 @@ function render(){
   $('#pbbar').style.width=(tot?Math.min(100,paidAmt/tot*100):0)+'%';
   $('#pbsub').textContent=money(paidAmt)+' of '+money(tot)+' repaid';
 
-  const rest=rows.filter(r=>r.date>T21);let h='',m='';
+  const rest=rows.filter(r=>r.date>T21&&!r.paid);let h='',m='';
   for(const r of rest){const mk=r.date.slice(0,7);if(mk!==m){if(m)h+='</ul>';m=mk;h+='<div class="mon">'+esc(pd(r.date).toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</div><ul class="list">'}h+=rowHTML(r,true)}
   $('#all').innerHTML=h?h+'</ul>':'<p class="empty">Nothing further.</p>';
   const ev=document.getElementById('edv');if(ev&&document.activeElement!==ev){ev.focus();ev.select()}
